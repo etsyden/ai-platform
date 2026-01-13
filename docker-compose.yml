@@ -1,0 +1,38 @@
+services:
+  backend:
+    build: ./backend
+    container_name: ai-platform-backend
+    command: sh -c "until nc -z postgres 5432; do echo 'Waiting for postgres...'; sleep 2; done && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8000:8000"
+    networks:
+      - default
+
+  postgres:
+    image: postgres:15
+    container_name: ai-platform-postgres
+    env_file:
+      - .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - default
+
+  redis:
+    image: redis:7
+    container_name: ai-platform-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - default
+
+volumes:
+  pgdata:
+
